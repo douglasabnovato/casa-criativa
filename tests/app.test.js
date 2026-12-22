@@ -218,6 +218,23 @@ test("busca combina com o filtro de categoria e o filtro guarda a busca (#50)", 
   assert.match(vazio.text, /Nenhuma ideia encontrada para “poemas” na categoria Cozinha/);
 });
 
+test("com busca, o filtro conta só as ideias que ela acha em cada categoria (#68)", async () => {
+  const { app, ideas } = buildApp();
+  ideas.create({ ...valid, title: "Bolo de caneca", category: "Cozinha" });
+  ideas.create({ ...valid, title: "Pão caseiro", category: "Cozinha" });
+  ideas.create({ ...valid, title: "Sopa de legumes", category: "Cozinha" });
+  ideas.create({ ...valid, title: "Ler poemas", category: "Leitura" });
+  const bolo = await request(app).get("/ideias?q=bolo").expect(200);
+  assert.match(bolo.text, />Cozinha \(1\)<\/a>/);
+  assert.match(bolo.text, />Leitura \(0\)<\/a>/, "sem resultado, a categoria continua no filtro com 0");
+  /* A contagem usa a mesma regra da lista: sem acento, e sem depender da categoria escolhida */
+  const pao = await request(app).get("/ideias?q=PAO&categoria=Leitura").expect(200);
+  assert.match(pao.text, />Cozinha \(1\)<\/a>/);
+  assert.match(pao.text, /aria-current="page">Leitura \(0\)<\/a>/);
+  const tudo = await request(app).get("/ideias").expect(200);
+  assert.match(tudo.text, />Cozinha \(3\)<\/a>/);
+});
+
 test("busca só com espaços mostra a lista completa (#50)", async () => {
   const { app } = buildApp();
   const res = await request(app).get("/ideias?q=%20%20").expect(200);

@@ -78,7 +78,7 @@ function createApp({ ideas, trustProxy = false }) {
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
     res.render("ideias.html", {
       ...listPage(ideas, { q, categoria: raw, pagina: parsePage(req.query.pagina) }),
-      categories: ideas.categories(),
+      categories: ideas.categories({ texto: q }),
       selected: raw,
       q,
       created: req.query.criada === "1",

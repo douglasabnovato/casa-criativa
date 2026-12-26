@@ -40,6 +40,7 @@ Ciclo anterior (16/11/2026): `better-sqlite3` 12 e CI também no Node 24 (#51), 
 
 ## Histórico
 
+- 25/12/2026 (na branch, ainda fora da `master`): `semver` 7.8.6 no lock (`npm audit --package-lock-only`: 0) e README com os ciclos antigos em `HISTORICO.md`. Resumo segue 10 de 10.
 - 11/12/2026: os critérios 3, 6, 8, 9 e 11 passam a citar também o run 44526752709 da `master` (PR #67, 19/11/2026), com os mesmos números do run do PR #66; #60, #61, #62 e #63 fechadas em 19/11/2026. Situação e resumo sem mudança.
 
 ### Tabela de 16/11/2026 (ciclo de 16/11/2026): 10 de 10 aplicáveis atendidos

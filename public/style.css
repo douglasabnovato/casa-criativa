@@ -353,6 +353,7 @@ button.secondary{background:#ffffff22;color:#fff;border:1px solid #fff;grid-colu
 /* Modal no celular: os dois botões lado a lado passavam da largura da tela */
 @media (max-width: 640px) {
     #modal .content { width: 100%; }
+    #modal .form-alert { margin-inline: 16px; }
     #modal form { width: auto; padding: 0 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
     #modal .input-wrapper { grid-column: 1 / -1; }
     #modal form button { width: 100%; height: 44px; margin-top: 12px; }

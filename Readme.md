@@ -2,7 +2,11 @@
 
 <p align="center">Catálogo colaborativo de ideias de atividades para fazer em casa.</p>
 
-<p align="center"><img alt="Casa Criativa" src="./public/img/casa-criativa-1.jpg" width="720"></p>
+<p align="center">
+  <img alt="Início no computador: a apresentação, os botões Adicionar ideia e Ver ideias e duas ideias cadastradas, Exercícios em casa e Fundamentos de Programação" src="./docs/imagens/tela-computador-2026-12-26.png" width="620">
+  <img alt="O início no celular, com a apresentação em cima e as ideias embaixo" src="./docs/imagens/tela-celular-2026-12-26.png" width="190">
+</p>
+<p align="center"><sub>Capturas de 26/12/2026, da versão deste README rodando no computador, em 1366 px e 375 px, com as ideias de exemplo do projeto.</sub></p>
 
 > **Projeto de estudo, ainda fora do ar.** Para ver, rode no computador (seção "Como rodar"). A publicação espera decisão (#47).
 

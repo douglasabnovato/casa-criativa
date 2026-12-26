@@ -57,9 +57,8 @@ Node 22 e 24 · Express 5 · Nunjucks · SQLite (better-sqlite3) · helmet · no
 
 ```sh
 npm install
-cp .env.example .env   # opcional
-npm run dev            # http://localhost:3000
-npm test               # 26 testes de unidade
+npm run dev            # http://localhost:3000; para usar um .env: node --env-file=.env src/server.js
+npm test               # 29 testes de unidade
 npx playwright install chromium   # uma vez
 npm run test:e2e       # 40 testes no navegador (fluxo, axe e layout, em 1280 px e 375 px)
 ```

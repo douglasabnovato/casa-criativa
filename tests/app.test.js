@@ -66,6 +66,8 @@ test("limite de 10 envios por minuto: o 11º recebe 429 (#61)", async () => {
   }
   const res = await agente.post("/ideias").type("form").send({ ...valid, title: "Envio 11" }).expect(429);
   assert.ok(res.headers["ratelimit-policy"] || res.headers.ratelimit, "cabeçalho RateLimit padrão");
+  assert.match(res.text, /Muitos envios em pouco tempo/);
+  assert.match(res.text, /value="Envio 11"/, "o texto digitado continua no formulário");
 });
 
 test("envio sem corpo responde 422 com os erros, sem 500 (#61)", async () => {
@@ -320,5 +322,26 @@ test("falha no banco responde 500 com a página de erro", async () => {
   } finally {
     console.error = original;
   }
+});
+
+test("500 caracteres com quebra de linha cabem, e caractere de controle não derruba", async () => {
+  const { app, ideas } = buildApp();
+  const description = "a".repeat(249) + "\r\n" + "b".repeat(250);
+  assert.deepEqual(validateIdea({ ...valid, description }).errors, {});
+  await request(app).post("/ideias").type("form").send({ ...valid, description }).expect(303);
+  await request(app).post("/ideias").type("form").send({ ...valid, title: "\u0000Jogo" }).expect(303);
+  assert.equal(ideas.latest(1)[0].title, "Jogo");
+  await request(app).post("/ideias").type("form").send({ ...valid, title: "😀a" }).expect(422);
+});
+
+test("endereço com mais de 500 caracteres é recusado no servidor", () => {
+  const { errors } = validateIdea({ ...valid, link: "https://example.com/" + "a".repeat(500) });
+  assert.match(errors.link, /até 500 caracteres/);
+});
+
+test("envio grande demais responde 413 com página própria, sem 500", async () => {
+  const { app } = buildApp();
+  const res = await request(app).post("/ideias").type("form").send({ ...valid, description: "a".repeat(11000) }).expect(413);
+  assert.match(res.text, /Não foi possível ler o envio/);
 });
 /* Fim de app.test.js */

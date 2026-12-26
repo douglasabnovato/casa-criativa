@@ -346,3 +346,31 @@ button.secondary{background:#ffffff22;color:#fff;border:1px solid #fff;grid-colu
 #paginacao{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;margin:24px 0}
 #paginacao p{margin:0}
 #paginacao a{display:inline-block;padding:6px 12px;border:1px solid #c2185b;border-radius:16px;color:#a3154d;text-decoration:none}
+/* Descrição com quebra de linha, e texto comprido sem espaço não alarga o cartão */
+.idea .description{white-space:pre-line}
+.idea .content{min-width:0;overflow-wrap:anywhere}
+
+/* Modal no celular: os dois botões lado a lado passavam da largura da tela */
+@media (max-width: 640px) {
+    #modal .content { width: 100%; }
+    #modal form { width: auto; padding: 0 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    #modal .input-wrapper { grid-column: 1 / -1; }
+    #modal form button { width: 100%; height: 44px; margin-top: 12px; }
+}
+
+/* Alvos de toque de pelo menos 44 px */
+.button,#buttons button,#busca button.button,#busca input,#modal input,#modal form button{height:44px;box-sizing:border-box}
+#page-ideas nav li a,#filtro a,#paginacao a{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+
+/* Espaços que faltavam: filtro colado na busca, colunas desiguais no modal e logo esticada no cartão */
+#page-ideas #filtro{justify-content:center;margin-top:16px}
+#modal form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.idea img{object-fit:contain}
+@media (max-width: 640px) {
+    #container { padding-top: 16px; }
+    #page-ideas header { align-items: center; gap: 8px; }
+    #page-ideas header img { width: 120px; height: auto; }
+    #page-ideas header nav, #page-ideas header nav ul { flex-wrap: nowrap; }
+    #page-ideas header nav .button { width: auto; padding: 0 12px; margin: 0; }
+    #intro footer { margin: 32px 0; }
+}

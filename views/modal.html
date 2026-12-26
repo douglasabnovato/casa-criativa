@@ -1,7 +1,9 @@
 <div id="modal" class="{{ '' if openModal else 'hide' }}" role="dialog" aria-modal="true" aria-labelledby="modal-title" {{ '' if openModal else 'hidden' }}>
     <div class="content">
         <h1 id="modal-title">Nova ideia</h1>
-        {% if errors %}
+        {% if notice %}
+            <p class="form-alert" role="alert">{{ notice }}</p>
+        {% elif errors %}
             <p class="form-alert" role="alert">Revise os campos destacados.</p>
         {% endif %}
         <form action="/ideias" method="POST" novalidate data-idea-form>

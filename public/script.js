@@ -27,7 +27,9 @@
     modal.classList.remove("addScroll");
     modal.hidden = true;
     document.body.classList.remove("hideScroll");
-    if (lastTrigger) lastTrigger.focus();
+    /* Aberto pelo servidor (envio com erro), não há quem o abriu: o foco vai para o botão da página */
+    const target = lastTrigger || document.querySelector("[data-open-modal]");
+    if (target) target.focus();
   }
 
   /* Valida uma URL http(s) absoluta */
@@ -102,7 +104,13 @@
   document.querySelectorAll(".idea img").forEach(function (img) {
     img.addEventListener("error", function () { img.src = "/img/logo.png"; }, { once: true });
   });
-  if (form) form.addEventListener("submit", validate);
+  if (form) {
+    form.addEventListener("submit", validate);
+    /* A mensagem sai assim que a pessoa mexe no campo; o envio confere de novo */
+    form.addEventListener("input", function (event) {
+      if (event.target.getAttribute("aria-invalid") === "true") setError(event.target, "");
+    });
+  }
   if (!modal.hidden) openModal(null);
 })();
 /* Fim de script.js */

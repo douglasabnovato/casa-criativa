@@ -65,7 +65,30 @@ function createApp({ ideas, trustProxy = false }) {
 
   nunjucks.configure(path.join(__dirname, "..", "views"), { express: app, autoescape: true, noCache: process.env.NODE_ENV !== "production" });
 
-  const postLimiter = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
+  /* Lista com o modal aberto e o que a pessoa digitou */
+  function renderForm(res, status, { form, errors, notice }) {
+    return res.status(status).render("ideias.html", {
+      ...listPage(ideas),
+      categories: ideas.categories(),
+      form,
+      errors,
+      notice,
+      openModal: true,
+    });
+  }
+
+  const postLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: 10,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    /* Excesso de envios: avisa em português e não perde o texto digitado */
+    handler: (req, res) =>
+      renderForm(res, 429, {
+        form: validateIdea(req.body).value,
+        notice: "Muitos envios em pouco tempo. Aguarde um minuto e salve de novo: o que você digitou continua aqui.",
+      }),
+  });
 
   app.get("/health", (req, res) => res.json({ status: "ok", ideas: ideas.count() }));
 
@@ -88,13 +111,7 @@ function createApp({ ideas, trustProxy = false }) {
   app.post(["/", "/ideias"], postLimiter, (req, res) => {
     const { value, errors } = validateIdea(req.body);
     if (Object.keys(errors).length > 0) {
-      return res.status(422).render("ideias.html", {
-        ...listPage(ideas),
-        categories: ideas.categories(),
-        form: value,
-        errors,
-        openModal: true,
-      });
+      return renderForm(res, 422, { form: value, errors });
     }
     ideas.create(value);
     return res.redirect(303, "/ideias?criada=1");
@@ -103,8 +120,12 @@ function createApp({ ideas, trustProxy = false }) {
   app.use((req, res) => res.status(404).render("error.html", { status: 404, message: "Página não encontrada." }));
 
   app.use((err, req, res, next) => {
-    console.error(err);
     if (res.headersSent) return next(err);
+    /* Envio grande demais ou ilegível é problema do pedido, não do servidor */
+    if (err.status >= 400 && err.status < 500) {
+      return res.status(err.status).render("error.html", { status: err.status, message: "Não foi possível ler o envio. Volte, confira os dados e tente de novo." });
+    }
+    console.error(err);
     return res.status(500).render("error.html", { status: 500, message: "Não foi possível concluir agora. Tente novamente em instantes." });
   });
 

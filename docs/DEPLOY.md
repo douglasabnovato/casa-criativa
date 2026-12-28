@@ -48,7 +48,7 @@ Nenhum segredo é pedido: o app não usa chave de serviço externo nem banco rem
 
 1. `git clone https://github.com/douglasabnovato/casa-criativa && cd casa-criativa`
 2. `npm ci` (Node 22 ou 24)
-3. `npm test` (esperado: 17 testes passando)
+3. `npm test` (esperado: 29 testes passando)
 4. Simular produção: `PORT=3000 NODE_ENV=production TRUST_PROXY=1 DATABASE_FILE=./data/producao-local.sqlite npm start`.
 5. Abrir `http://localhost:3000/health`. Esperado: `{"status":"ok","ideas":2}`. `Ctrl+C` para sair.
 

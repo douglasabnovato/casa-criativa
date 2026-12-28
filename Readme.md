@@ -44,9 +44,9 @@ Node 22 e 24 · Express 5 · Nunjucks · SQLite (better-sqlite3) · helmet · no
 ```sh
 npm ci
 npm run dev            # http://localhost:3000; para usar um .env: node --env-file=.env src/server.js
-npm test               # 29 testes de unidade
+npm test               # testes de unidade
 npx playwright install chromium   # uma vez
-npm run test:e2e       # 40 testes no navegador (fluxo, axe e layout, em 1280 px e 375 px)
+npm run test:e2e       # testes no navegador (fluxo, axe e layout, em 1280 px e 375 px)
 ```
 
 O `ws.db` é o banco da versão do workshop, mantido como exemplo de migração (ADR-006 em [docs/ARQUITETURA.md](docs/ARQUITETURA.md)). Para ver as ideias dele, abra uma cópia, porque a migração altera o arquivo aberto:

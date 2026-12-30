@@ -28,7 +28,7 @@ Timebox: 40 min (triagem: ciclo completo).
 
 | Ideia | O que levamos para o projeto | Fonte |
 |---|---|---|
-| Catálogo pequeno pede filtro simples, não busca facetada | Filtro por categoria em `/ideias`, um clique, sem formulário | Popupsmart: faceted search (fonte fora do ar em 29/12/2026), [Prefixbox: faceted filtering](https://www.prefixbox.com/blog/faceted-filtering/) |
+| Catálogo pequeno pede filtro simples, não busca facetada | Filtro por categoria em `/ideias`, um clique, sem formulário | Popupsmart: faceted search (o texto citado saiu do endereço; visto em 29/12/2026), [Prefixbox: faceted filtering](https://www.prefixbox.com/blog/faceted-filtering/) |
 | Mostrar contagem e só opções que existem; permitir desfazer | Cada categoria mostra o total; só aparecem categorias cadastradas; "Todas" desfaz o filtro | [Algolia: faceted search](https://www.algolia.com/de/blog/ux/faceted-search-an-overview), [Designing Search UX, cap. 7](https://www.oreilly.com/library/view/designing-search-ux/9780470942239/20_chapter-07.html) |
 | `<header>` e `<footer>` dentro de `<section>` não viram landmarks | Na home, `role="banner"` e `role="contentinfo"` explícitos; na lista, o título foi para dentro do `main` | [Deque: regra region](https://dequeuniversity.com/rules/axe/4.7/region), [Rocket Validator: region](https://rocketvalidator.com/accessibility-validation/axe/4.12/region) |
 

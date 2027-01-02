@@ -32,6 +32,7 @@ Quem passa longos períodos em casa procura o que fazer. A Casa Criativa reúne 
 
 - Home com as 2 ideias mais recentes e lista completa em `/ideias`, 20 por página, com filtro por categoria e busca por texto no título e na descrição (sem diferenciar maiúsculas nem acentos).
 - Cadastro com validação no navegador e no servidor (erros por campo, foco no primeiro erro).
+- Com o site lento, dois toques em "Salvar" cadastram uma ideia só; se falhar, o texto continua no formulário. A mesma ideia enviada de novo em menos de 1 minuto não se repete.
 - Somente links `http(s)`; conteúdo escapado; limite de 10 envios por minuto.
 - Páginas próprias para 404 e 500.
 

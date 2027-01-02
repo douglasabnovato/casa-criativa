@@ -104,8 +104,61 @@
   document.querySelectorAll(".idea img").forEach(function (img) {
     img.addEventListener("error", function () { img.src = "/img/logo.png"; }, { once: true });
   });
+  /* Salvando: o botão avisa e um segundo toque não envia de novo. aria-disabled, e não disabled, para o foco ficar nele (#81) */
+  let salvando = false;
+  function setSaving(on) {
+    salvando = on;
+    const button = form.querySelector("[type=submit]");
+    button.textContent = on ? "Salvando…" : "Salvar";
+    if (on) button.setAttribute("aria-disabled", "true");
+    else button.removeAttribute("aria-disabled");
+    modal.querySelector("[data-form-status]").textContent = on ? "Salvando a ideia…" : "";
+  }
+
+  /* Mostra por que não salvou, com o que a pessoa digitou ainda no formulário */
+  function showFailure(html) {
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const reason = page.querySelector(".form-alert");
+    let firstInvalid = null;
+    Array.from(form.elements).forEach(function (field) {
+      const hint = field.name && page.getElementById("erro-" + field.name);
+      if (!hint || !hint.textContent.trim()) return;
+      setError(field, hint.textContent.trim());
+      if (!firstInvalid) firstInvalid = field;
+    });
+    setSaving(false);
+    if (modal.hidden) openModal(lastTrigger);
+    /* Junto do botão, onde a pessoa está olhando */
+    modal.querySelector("[data-form-failure]").textContent =
+      (reason && reason.textContent.trim()) || "Não foi possível salvar agora. O que você digitou continua aqui. Tente de novo.";
+    if (firstInvalid) return firstInvalid.focus();
+    /* O aviso empurra o botão para baixo: trazer o botão deixa os dois na tela */
+    const button = form.querySelector("[type=submit]");
+    button.focus();
+    button.scrollIntoView({ block: "nearest" });
+  }
+
+  /* Envia sem sair da página: se falhar, o texto não se perde. Sem JavaScript, o formulário é enviado do jeito comum */
+  function save(event) {
+    if (salvando) return event.preventDefault();
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    modal.querySelector("[data-form-failure]").textContent = "";
+    setSaving(true);
+    /* O redirecionamento é o sinal de que salvou. Seguido pelo fetch, a CSP (upgrade-insecure-requests) o levaria a https, que não existe no servidor local */
+    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "manual" })
+      .then(function (res) {
+        if (res.type === "opaqueredirect") return window.location.assign("/ideias?criada=1");
+        return res.text().then(showFailure);
+      })
+      .catch(function () { showFailure(""); });
+  }
+
   if (form) {
     form.addEventListener("submit", validate);
+    form.addEventListener("submit", save);
+    /* Ao voltar pelo navegador, a página pode vir da memória ainda em "Salvando…" */
+    window.addEventListener("pageshow", function (event) { if (event.persisted) setSaving(false); });
     /* A mensagem sai assim que a pessoa mexe no campo; o envio confere de novo */
     form.addEventListener("input", function (event) {
       if (event.target.getAttribute("aria-invalid") === "true") setError(event.target, "");

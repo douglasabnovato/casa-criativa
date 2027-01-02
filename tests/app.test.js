@@ -361,4 +361,30 @@ test("envio grande demais responde 413 com página própria, sem 500", async () 
   const res = await request(app).post("/ideias").type("form").send({ ...valid, description: "a".repeat(11000) }).expect(413);
   assert.match(res.text, /Não foi possível ler o envio/);
 });
+test("dois envios iguais seguidos gravam uma ideia só, e mais tarde a mesma ideia cabe de novo (#81)", async () => {
+  const { openDatabase } = require("../src/db/connection");
+  const db = openDatabase(":memory:");
+  const ideas = createIdeaRepository(db);
+  const app = createApp({ ideas });
+  const antes = ideas.count();
+  for (let i = 0; i < 2; i++) {
+    const res = await request(app).post("/ideias").type("form").send(valid);
+    /* A repetição também dá certo para quem enviou: a ideia está na lista */
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.location, "/ideias?criada=1");
+  }
+  assert.equal(ideas.count(), antes + 1);
+
+  /* Um campo diferente já é outra ideia */
+  for (const campo of Object.keys(valid)) {
+    await request(app).post("/ideias").type("form").send({ ...valid, [campo]: `${valid[campo]}2` });
+  }
+  assert.equal(ideas.count(), antes + 1 + Object.keys(valid).length);
+
+  /* Depois de um minuto, repetir é escolha da pessoa */
+  db.prepare("UPDATE ideas SET created_at = datetime('now', '-61 seconds')").run();
+  await request(app).post("/ideias").type("form").send(valid);
+  assert.equal(ideas.count(), antes + 2 + Object.keys(valid).length);
+});
+
 /* Fim de app.test.js */

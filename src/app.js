@@ -113,7 +113,7 @@ function createApp({ ideas, trustProxy = false }) {
     if (Object.keys(errors).length > 0) {
       return renderForm(res, 422, { form: value, errors });
     }
-    ideas.create(value);
+    ideas.createOnce(value);
     return res.redirect(303, "/ideias?criada=1");
   });
 

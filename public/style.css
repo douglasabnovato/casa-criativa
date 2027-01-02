@@ -242,6 +242,9 @@ form button[aria-disabled="true"]:hover{
 .form-failure{
     grid-column: 1 / -1;
 }
+.form-alert.form-wait{
+  color: #333;
+}
 .form-alert:empty{
     display: none;
 }

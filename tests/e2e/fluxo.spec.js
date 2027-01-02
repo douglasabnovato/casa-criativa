@@ -32,8 +32,9 @@ test("cadastra uma ideia pelo modal e a encontra na lista e no filtro", async ({
   await preencher(page, { ...base, title });
   await modal.getByRole("button", { name: "Salvar" }).click();
 
-  await expect(page).toHaveURL(/\/ideias\?criada=1$/);
-  await expect(page.getByRole("status")).toHaveText(/Ideia cadastrada/);
+  const aviso = page.getByText("Ideia cadastrada. Obrigado por contribuir!");
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toHaveAttribute("role", "status");
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
   /* O filtro só aparece com 2 categorias: cadastra uma segunda ideia, de outra categoria */
@@ -125,5 +126,25 @@ test("paginação leva à página 2 e volta, guardando a categoria (#60)", async
   await paginacao.getByRole("link", { name: "Próxima" }).click();
   await expect(page).toHaveURL(/\/ideias\?categoria=Arquivo&pagina=2$/);
   await expect(page.locator("article.idea")).toHaveCount(5);
+});
+/* O endereço que o servidor usa depois do cadastro, com um filtro junto: só o "criada" sai dele */
+test("o aviso de ideia cadastrada aparece uma vez só (#84)", async ({ page }) => {
+  const aviso = page.getByText("Ideia cadastrada. Obrigado por contribuir!");
+  await page.goto("/ideias?criada=1&categoria=Arquivo");
+  await expect(aviso).toBeVisible();
+  await expect(page).toHaveURL(/\/ideias\?categoria=Arquivo$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Ideias" })).toBeVisible();
+  await expect(aviso).toHaveCount(0);
+
+  /* Sair e voltar também não repete */
+  await page.goto("/ideias?criada=1");
+  await expect(aviso).toBeVisible();
+  await expect(page).toHaveURL(/\/ideias$/);
+  await page.goto("/");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/ideias$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Ideias" })).toBeVisible();
+  await expect(aviso).toHaveCount(0);
 });
 /* Fim de fluxo.spec.js */

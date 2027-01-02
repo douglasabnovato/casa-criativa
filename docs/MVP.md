@@ -24,6 +24,21 @@ Antes deste ciclo, pela mesma régua: 10 de 10. Nenhum critério mudou de situa�
 | 11 | Testes dos fluxos críticos | Testes automatizados no CI | Atende: 26 testes de unidade (Node 22 e 24) e 40 de interface (20 por largura) no CI, sem `skipped`. | Run [44407684179](https://github.com/douglasabnovato/casa-criativa/actions/runs/44407684179), `# skipped 0`, 18/11/2026; run [44526752709](https://github.com/douglasabnovato/casa-criativa/actions/runs/44526752709) da `master`: 26 de 26 no Node 22 e no 24, 0 skipped, e 40 passed na interface, 19/11/2026 |
 | 12 | Documentação honesta | O README ensina a rodar | Atende: comandos conferidos com o `package.json` (`npm test`, `npm run test:e2e`, `npm run dev`); `docs/DEPLOY.md` revisto; README ensina a abrir uma cópia do `ws.db`; link publicado fora do README porque não respondeu. | README e `docs/DEPLOY.md`, 18/11/2026 |
 
+## Tempo de `/ideias` com 1.000 ideias (02/01/2027, #70)
+
+Mediana de 5 execuções, pedido completo no servidor local. 1.000 ideias inventadas, 250 delas com "programação", num banco temporário. Máquina local: Windows 11, i7-12650H, Node 22.23.4. Para repetir: `node tests/medir-busca.js`.
+
+| Pedido | Descrição de 150 letras | Descrição de 500 letras (o máximo) |
+|---|---|---|
+| `/ideias` | 25 ms | 24 ms |
+| `/ideias?q=programacao` | 34 ms | 31 ms |
+| `/ideias?q=programacao&pagina=3` | 29 ms | 35 ms |
+| `/ideias?q=semresultado` | 50 ms | 63 ms |
+
+Tudo abaixo do limite de 200 ms da #70, então não há issue de desempenho a abrir. O primeiro pedido depois de ligar o servidor levou até 129 ms. Com 10.000 ideias, as buscas passam do limite (de 236 a 533 ms).
+
+Não medido: o CI, um servidor gratuito (com bem menos processador) e várias pessoas ao mesmo tempo.
+
 ## Hipótese
 
 Acreditamos que, com cadastro em até 3 passos e busca por categoria ou por texto, uma pessoa acha uma ideia em até 2 ações (digitar e Enter, ou 1 clique no filtro). Saberemos quando o teste no navegador, em 1280 px e em 375 px, cadastrar uma ideia e achá-la pelo filtro e pela busca, com o CI verde. Meta de estudo: praticar Node com SQLite; não há teste com pessoas.

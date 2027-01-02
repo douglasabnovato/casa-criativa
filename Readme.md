@@ -46,6 +46,7 @@ npm ci
 npm run dev            # http://localhost:3000; para usar um .env: node --env-file=.env src/server.js
 npm test               # testes de unidade
 npx playwright install chromium   # uma vez
+node tests/medir-busca.js  # tempo de /ideias com 1.000 ideias inventadas
 npm run test:e2e       # testes no navegador (fluxo, axe e layout, em 1280 px e 375 px)
 ```
 

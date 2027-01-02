@@ -381,8 +381,14 @@ test("dois envios iguais seguidos gravam uma ideia só, e mais tarde a mesma ide
   }
   assert.equal(ideas.count(), antes + 1 + Object.keys(valid).length);
 
-  /* Depois de um minuto, repetir é escolha da pessoa */
-  db.prepare("UPDATE ideas SET created_at = datetime('now', '-61 seconds')").run();
+  /* Gravou, a resposta se perdeu e a falha só apareceu aos 90 segundos: sobram mais de 3 minutos para tentar de novo sem repetir (#88) */
+  const passaram = (segundos) => db.prepare("UPDATE ideas SET created_at = datetime('now', ?)").run(`-${segundos} seconds`);
+  passaram(290);
+  await request(app).post("/ideias").type("form").send(valid).expect(303);
+  assert.equal(ideas.count(), antes + 1 + Object.keys(valid).length);
+
+  /* Depois de 5 minutos, repetir é escolha da pessoa */
+  passaram(301);
   await request(app).post("/ideias").type("form").send(valid);
   assert.equal(ideas.count(), antes + 2 + Object.keys(valid).length);
 });

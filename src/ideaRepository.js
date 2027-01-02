@@ -12,10 +12,11 @@ function createIdeaRepository(db) {
   const insert = db.prepare(
     "INSERT INTO ideas(title, category, image, description, link) VALUES (@title, @category, @image, @description, @link)"
   );
-  /* A mesma ideia, em todos os campos, gravada há menos de 1 minuto: é o envio repetido, não outra ideia (#81) */
+  /* A mesma ideia, em todos os campos, gravada há menos de 5 minutos: é o envio repetido, não outra ideia (#81).
+     A página só fala em falha aos 90 segundos; o resto do prazo é para a pessoa tentar de novo (#88) */
   const repetida = db.prepare(
     `SELECT id FROM ideas WHERE title = @title AND category = @category AND image = @image
-       AND description = @description AND link = @link AND created_at > datetime('now', '-60 seconds')`
+       AND description = @description AND link = @link AND created_at > datetime('now', '-300 seconds')`
   );
   const count = db.prepare("SELECT count(*) AS total FROM ideas");
   /* Filtro da lista (#50, #60): texto vazio ou categoria vazia não filtram.

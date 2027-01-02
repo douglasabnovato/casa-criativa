@@ -106,13 +106,24 @@
   });
   /* Salvando: o botão avisa e um segundo toque não envia de novo. aria-disabled, e não disabled, para o foco ficar nele (#81) */
   let salvando = false;
+  let prazos = [];
   function setSaving(on) {
     salvando = on;
     const button = form.querySelector("[type=submit]");
     button.textContent = on ? "Salvando…" : "Salvar";
     if (on) button.setAttribute("aria-disabled", "true");
     else button.removeAttribute("aria-disabled");
-    modal.querySelector("[data-form-status]").textContent = on ? "Salvando a ideia…" : "";
+    showWait(on ? "Salvando a ideia…" : "", false);
+    prazos.forEach(clearTimeout);
+    prazos = [];
+  }
+
+  /* Diz que ainda está salvando: no começo, só para o leitor de tela; se demorar, à vista, junto do botão (#88) */
+  function showWait(text, visible) {
+    const status = modal.querySelector("[data-form-status]");
+    status.className = visible ? "form-alert form-failure form-wait" : "sr-only";
+    status.textContent = text;
+    if (visible) form.querySelector("[type=submit]").scrollIntoView({ block: "nearest" });
   }
 
   /* Mostra por que não salvou, com o que a pessoa digitou ainda no formulário */
@@ -138,6 +149,11 @@
     button.scrollIntoView({ block: "nearest" });
   }
 
+  /* Um servidor gratuito parado leva até 1 minuto para acordar: antes disso, só o aviso de espera.
+     Sem resposta até o fim do segundo prazo, vale como falha, e a pessoa pode tentar de novo (#88) */
+  const WAIT_NOTICE_MS = 8000;
+  const SAVE_TIMEOUT_MS = 90000;
+
   /* Envia sem sair da página: se falhar, o texto não se perde. Sem JavaScript, o formulário é enviado do jeito comum */
   function save(event) {
     if (salvando) return event.preventDefault();
@@ -145,8 +161,13 @@
     event.preventDefault();
     modal.querySelector("[data-form-failure]").textContent = "";
     setSaving(true);
+    const limit = new AbortController();
+    prazos = [
+      setTimeout(showWait, WAIT_NOTICE_MS, "Ainda salvando. Na primeira visita, o servidor pode levar até 1 minuto para acordar. Não precisa tocar de novo.", true),
+      setTimeout(function () { limit.abort(); }, SAVE_TIMEOUT_MS),
+    ];
     /* O redirecionamento é o sinal de que salvou. Seguido pelo fetch, a CSP (upgrade-insecure-requests) o levaria a https, que não existe no servidor local */
-    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "manual" })
+    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "manual", signal: limit.signal })
       .then(function (res) {
         if (res.type === "opaqueredirect") return window.location.assign("/ideias?criada=1");
         return res.text().then(showFailure);

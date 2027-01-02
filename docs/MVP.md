@@ -53,6 +53,20 @@ Paginação da lista, 20 por página (#60); Express 5 e `express-rate-limit` 8 (
 
 Ciclo anterior (16/11/2026): `better-sqlite3` 12 e CI também no Node 24 (#51), testes de interface em 375 px (#55), busca por texto (#50), `docs/DEPLOY.md` revisto. Detalhes em [PLANO-DE-ACAO.md](PLANO-DE-ACAO.md), seção "Ciclo de 16/11/2026".
 
+## Busca e paginação com 1.000 ideias (#70)
+
+Medição local em 27/12/2026 (UTC), Windows x64, Node.js 24.24.0. Para repetir após `npm ci`, rode `node --test tests/desempenho.test.js`. O teste também faz parte de `npm test`.
+
+O banco SQLite em memória contém 1.000 ideias. A busca por `programacao` encontra “programação” no título de 50 ideias e na descrição de outras 50. Cada tempo inclui a requisição local com Supertest, as consultas e a renderização do HTML pelo Express, sem a criação do banco nem a carga dos dados.
+
+| Rota | Mediana de 5 requisições |
+|---|---:|
+| `/ideias` | 15,96 ms |
+| `/ideias?q=programacao` | 22,87 ms |
+| `/ideias?q=programacao&pagina=3` | 22,16 ms |
+
+As três medianas ficaram abaixo de 200 ms nesta máquina. O teste confere a página e os 20 cartões de cada resposta e registra os tempos sem impor um limite ao CI.
+
 ## Histórico
 
 - 25/12/2026 (na `master` desde 28/12/2026, [PR #77](https://github.com/douglasabnovato/casa-criativa/pull/77)): `semver` 7.8.6 no lock (`npm audit --package-lock-only`: 0) e README com os ciclos antigos em `HISTORICO.md`. Resumo segue 10 de 10.

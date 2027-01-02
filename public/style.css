@@ -231,6 +231,21 @@ form button:hover{
     text-decoration: none;
 }
 
+/* Salvando (#81) */
+form button[aria-disabled="true"],
+form button[aria-disabled="true"]:hover{
+    background: white;
+    color: #c2185b;
+    cursor: progress;
+    text-decoration: none;
+}
+.form-failure{
+    grid-column: 1 / -1;
+}
+.form-alert:empty{
+    display: none;
+}
+
 #modal.hide{
     opacity: 1; 
     visibility: hidden;

@@ -10,6 +10,11 @@ function createIdeaRepository(db) {
   const insert = db.prepare(
     "INSERT INTO ideas(title, category, image, description, link) VALUES (@title, @category, @image, @description, @link)"
   );
+  /* A mesma ideia, em todos os campos, gravada há menos de 1 minuto: é o envio repetido, não outra ideia (#81) */
+  const repetida = db.prepare(
+    `SELECT id FROM ideas WHERE title = @title AND category = @category AND image = @image
+       AND description = @description AND link = @link AND created_at > datetime('now', '-60 seconds')`
+  );
   const count = db.prepare("SELECT count(*) AS total FROM ideas");
   /* Filtro da lista (#50, #60): texto vazio ou categoria vazia não filtram.
      instr() procura o texto literal: % e _ não viram curingas, como no LIKE */
@@ -32,6 +37,8 @@ function createIdeaRepository(db) {
     total: ({ texto, categoria }) => total.get(params({ texto, categoria })).total,
     categories: ({ texto } = {}) => categories.all({ texto: texto || "" }),
     create: (idea) => insert.run(idea).lastInsertRowid,
+    /* Grava só se não for repetição de um envio recente; devolve o id da ideia que ficou */
+    createOnce: (idea) => repetida.get(idea)?.id ?? insert.run(idea).lastInsertRowid,
     count: () => count.get().total,
   };
 }

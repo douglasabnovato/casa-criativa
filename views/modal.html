@@ -25,6 +25,8 @@
                 <p class="field-error" id="erro-{{ f.name }}">{{ errors[f.name] if errors }}</p>
             </div>
             {% endfor %}
+            <p class="form-alert form-failure" role="alert" data-form-failure></p>
+            <p class="sr-only" role="status" data-form-status></p>
             <button type="button" class="secondary" data-close-modal>Voltar</button>
             <button type="submit">Salvar</button>
         </form>

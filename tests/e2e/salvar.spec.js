@@ -52,7 +52,7 @@ test("dois toques em Salvar com a resposta lenta cadastram uma ideia só, e o bo
   await expect.soft(botao).toHaveAttribute("aria-disabled", "true");
   await expect.soft(page.locator("#modal").getByRole("status")).toHaveText("Salvando a ideia…");
   soltar();
-  await expect(page).toHaveURL(/\/ideias\?criada=1$/);
+  await expect(page.getByText("Ideia cadastrada.")).toBeVisible();
   expect(envios).toHaveLength(1);
   await expect(page.getByRole("heading", { name: title })).toHaveCount(1);
 });
@@ -107,7 +107,6 @@ test("se salvar falha ou o servidor não responde, o texto continua no formulár
   }
   /* A ideia já estava gravada: quem tenta de novo vê que deu certo, e não outra falha */
   await tocar(page, botao);
-  await expect(page).toHaveURL(/\/ideias\?criada=1$/);
   await expect(page.getByText("Ideia cadastrada.")).toBeVisible();
   await expect(page.getByRole("heading", { name: title })).toHaveCount(1);
 });
@@ -137,7 +136,7 @@ test("ao voltar pelo navegador, o botão Salvar funciona", async ({ page }) => {
   const botao = page.locator("#modal button[type=submit]");
   await preencher(page, "Voltar");
   await tocar(page, botao);
-  await expect(page).toHaveURL(/criada=1$/);
+  await expect(page.getByText("Ideia cadastrada.")).toBeVisible();
   await page.goBack();
   await preencher(page, "Depois de voltar");
   await expect(botao).toHaveText("Salvar");
@@ -148,7 +147,7 @@ test("ao voltar pelo navegador, o botão Salvar funciona", async ({ page }) => {
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
   await expect(botao).toHaveText("Salvar");
   await tocar(page, botao);
-  await expect(page).toHaveURL(/criada=1$/);
+  await expect(page.getByText("Ideia cadastrada.")).toBeVisible();
   expect(envios).toHaveLength(3);
 });
 /* Fim de salvar.spec.js */

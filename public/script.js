@@ -186,5 +186,12 @@
     });
   }
   if (!modal.hidden) openModal(null);
+
+  /* O aviso "Ideia cadastrada" já está na tela: o endereço sem "criada" não o repete ao recarregar (#84) */
+  const address = new URL(window.location.href);
+  if (address.searchParams.has("criada")) {
+    address.searchParams.delete("criada");
+    window.history.replaceState(null, "", address);
+  }
 })();
 /* Fim de script.js */

@@ -64,7 +64,7 @@ ws.db                    banco do workshop, exemplo de migração (ADR-006)
 | Rota | Resposta |
 |---|---|
 | `GET /` | 200 — 2 ideias mais recentes |
-| `GET /ideias` | 200 — 20 ideias por página (`?pagina=N`), com `?q=` e `?categoria=`; `?criada=1` mostra confirmação |
+| `GET /ideias` | 200 — 20 ideias por página (`?pagina=N`), com `?q=` e `?categoria=`; `?criada=1` mostra confirmação, e o script tira o `criada` do endereço para ela não se repetir (sem JavaScript, repete ao recarregar) |
 | `POST /ideias` (também `/`) | 303 → `/ideias?criada=1` · 422 com erros por campo · 429 acima de 10/min |
 | `GET /health` | 200 `{ status, ideas }` |
 | Outras | 404 página própria · 500 página própria |

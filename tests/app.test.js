@@ -214,7 +214,7 @@ test("busca combina com o filtro de categoria e o filtro guarda a busca (#50)", 
   const res = await request(app).get("/ideias?q=ler&categoria=cozinha").expect(200);
   assert.equal(cards(res.text), 1);
   assert.match(res.text, /Ler receitas/);
-  assert.match(res.text, /name="categoria" value="cozinha"/);
+  assert.match(res.text, /name="categoria" value="Cozinha"/);
   assert.match(res.text, /href="\/ideias\?categoria=Leitura&amp;q=ler"/);
   const vazio = await request(app).get("/ideias?q=poemas&categoria=Cozinha").expect(200);
   assert.match(vazio.text, /Nenhuma ideia encontrada para “poemas” na categoria Cozinha/);
@@ -385,6 +385,42 @@ test("dois envios iguais seguidos gravam uma ideia só, e mais tarde a mesma ide
   db.prepare("UPDATE ideas SET created_at = datetime('now', '-61 seconds')").run();
   await request(app).post("/ideias").type("form").send(valid);
   assert.equal(ideas.count(), antes + 2 + Object.keys(valid).length);
+});
+
+/* Nomes e totais do filtro, na ordem da tela */
+const filtros = (html) => [...html.matchAll(/<a href="\/ideias\?categoria=[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+const marcado = (html) => html.match(/<a href="\/ideias\?categoria=[^"]*" aria-current="page">([^<]+)<\/a>/)?.[1];
+
+test("categoria com e sem acento é um filtro só, com a soma e todas as ideias (#82)", async () => {
+  /* O banco novo já traz uma ideia de "Saúde" e uma de "Estudo" */
+  const { app, ideas } = buildApp();
+  ideas.create({ ...valid, title: "Sem acento", category: "saude" });
+  ideas.create({ ...valid, title: "Em maiúsculas", category: "SAÚDE" });
+  const lista = await request(app).get("/ideias").expect(200);
+  assert.deepEqual(filtros(lista.text), ["Estudo (1)", "Saúde (3)"]);
+
+  /* A forma guardada num endereço antigo continua valendo e marca o filtro */
+  for (const forma of ["Saúde", "saude", "SAÚDE", "sau\u0301de"]) {
+    const res = await request(app).get(`/ideias?categoria=${encodeURIComponent(forma)}`).expect(200);
+    for (const titulo of ["Exercícios em casa", "Sem acento", "Em maiúsculas"]) assert.match(res.text, new RegExp(titulo), `${titulo} em ${forma}`);
+    assert.doesNotMatch(res.text, /Fundamentos de Programação/);
+    assert.equal(marcado(res.text), "Saúde (3)");
+    assert.match(res.text, /Ideias da categoria Saúde</);
+  }
+  /* A busca soma dentro do mesmo filtro, e uma forma que ela não acha não some com o nome */
+  const busca = await request(app).get("/ideias?q=acento").expect(200);
+  assert.deepEqual(filtros(busca.text), ["Estudo (0)", "Saúde (1)"]);
+});
+
+test("o filtro mostra o nome mais usado e, no empate, o da ideia mais antiga (#82)", async () => {
+  const { app, ideas } = buildApp();
+  ideas.create({ ...valid, title: "Panela velha", category: "culinaria" });
+  ideas.create({ ...valid, title: "Panela nova", category: "Culinária" });
+  const empate = await request(app).get("/ideias").expect(200);
+  assert.ok(filtros(empate.text).includes("culinaria (2)"), "empate: vale o da ideia mais antiga");
+  ideas.create({ ...valid, title: "Panela de barro", category: "Culinária" });
+  const maioria = await request(app).get("/ideias").expect(200);
+  assert.ok(filtros(maioria.text).includes("Culinária (3)"), "vale o mais usado");
 });
 
 /* Fim de app.test.js */

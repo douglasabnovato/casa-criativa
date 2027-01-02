@@ -10,7 +10,7 @@
 
 > **Projeto de estudo, ainda fora do ar.** Para ver, rode no computador (seção "Como rodar"). A publicação espera decisão (#47).
 
-Critérios, testes e medições: [docs/MVP.md](docs/MVP.md). O que falta: [issues abertas](https://github.com/douglasabnovato/casa-criativa/issues). Ciclos anteriores: [docs/HISTORICO.md](docs/HISTORICO.md).
+Critérios, testes e medições: [docs/MVP.md](docs/MVP.md). O ciclo de 18/11/2026 está na `master` desde 19/11/2026 ([PR #67](https://github.com/douglasabnovato/casa-criativa/pull/67)). O que falta: [próximos passos](https://github.com/douglasabnovato/casa-criativa/issues?q=is%3Aissue+is%3Aopen+label%3Aproximo-passo) e [todas as issues abertas](https://github.com/douglasabnovato/casa-criativa/issues). Ciclos anteriores: [docs/HISTORICO.md](docs/HISTORICO.md).
 
 ## 🧠 O que aprendi
 

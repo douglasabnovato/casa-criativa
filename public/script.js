@@ -138,6 +138,9 @@
     button.scrollIntoView({ block: "nearest" });
   }
 
+  /* Sem resposta neste prazo, vale como falha, e a pessoa pode tentar de novo (#88) */
+  const SAVE_TIMEOUT_MS = 20000;
+
   /* Envia sem sair da página: se falhar, o texto não se perde. Sem JavaScript, o formulário é enviado do jeito comum */
   function save(event) {
     if (salvando) return event.preventDefault();
@@ -145,8 +148,10 @@
     event.preventDefault();
     modal.querySelector("[data-form-failure]").textContent = "";
     setSaving(true);
+    const limit = new AbortController();
+    setTimeout(function () { limit.abort(); }, SAVE_TIMEOUT_MS);
     /* O redirecionamento é o sinal de que salvou. Seguido pelo fetch, a CSP (upgrade-insecure-requests) o levaria a https, que não existe no servidor local */
-    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "manual" })
+    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "manual", signal: limit.signal })
       .then(function (res) {
         if (res.type === "opaqueredirect") return window.location.assign("/ideias?criada=1");
         return res.text().then(showFailure);

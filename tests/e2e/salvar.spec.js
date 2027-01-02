@@ -57,15 +57,25 @@ test("dois toques em Salvar com a resposta lenta cadastram uma ideia só, e o bo
   await expect(page.getByRole("heading", { name: title })).toHaveCount(1);
 });
 
-test("se salvar falha, o texto continua no formulário e dá para tentar de novo", async ({ page }, info) => {
+test("se salvar falha ou o servidor não responde, o texto continua no formulário e dá para tentar de novo, sem repetir a ideia", async ({ page }, info) => {
+  /* Relógio simulado: o prazo de 20 s passa na hora (#88) */
+  await page.clock.install();
   const title = `Falha e volta ${info.project.name}`;
   await preencher(page, title);
   const botao = page.locator("#modal button[type=submit]");
   const aviso = page.locator("#modal").getByRole("alert");
-  /* Sem conexão e, depois, erro do servidor */
-  for (const falha of [(route) => route.abort(), (route) => route.fulfill({ status: 500, contentType: "text/html", body: "<p>erro</p>" })]) {
+  /* O servidor grava e nunca responde; depois, sem conexão; depois, erro do servidor */
+  const semResposta = async (route) => { await route.fetch({ maxRedirects: 0 }); gravou = true; };
+  let gravou = false;
+  for (const falha of [semResposta, (route) => route.abort(), (route) => route.fulfill({ status: 500, contentType: "text/html", body: "<p>erro</p>" })]) {
     await page.route("**/ideias", falha);
     await tocar(page, botao);
+    if (falha === semResposta) {
+      await expect.poll(() => gravou).toBe(true);
+      await page.clock.fastForward(19_000);
+      await expect(botao).toHaveText("Salvando…");
+      await page.clock.fastForward(1_500);
+    }
     await expect(aviso).toHaveText("Não foi possível salvar agora. O que você digitou continua aqui. Tente de novo.");
     await expect(aviso).toBeInViewport({ ratio: 1 });
     await expect(botao).toBeInViewport({ ratio: 1 });
